@@ -14,8 +14,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,500&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
-  <script type="module" crossorigin src="./assets/index-By9YxcQn.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-QP6wrbFT.css">
+  <script type="module" crossorigin src="./assets/index-4KGFKa6J.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BHkenKUN.css">
 </head>
 <body>
   <canvas id="gl"></canvas>
@@ -86,6 +86,7 @@
     <div class="hud-tc">
       <div class="clock"><b class="time">--:--</b><span class="wx"></span></div>
       <div class="fun-badge" hidden>Fun mode</div>
+      <div class="online-chip" hidden><i></i><span></span></div>
     </div>
     <div class="hud-tr">
       <button class="icon-btn" data-act="map" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14" /></svg></button>
@@ -118,7 +119,7 @@
     <div class="card set-card">
       <header>
         <h2>Settings</h2>
-        <nav class="tabs"><button data-tab="controls" class="on">Controls</button><button data-tab="fun">Fun mode</button><button data-tab="display">Display</button><button data-tab="about">About</button></nav>
+        <nav class="tabs"><button data-tab="controls" class="on">Controls</button><button data-tab="fun">Fun mode</button><button data-tab="display">Display</button><button data-tab="online">Online</button><button data-tab="about">About</button></nav>
       </header>
       <div class="set-body">
         <div class="tab" data-tab="controls"><div class="binds"></div><p class="note">Click a key to rebind it, then press the new key. Mouse looks around (click the view to lock the pointer). Scroll to zoom.</p></div>
@@ -141,7 +142,16 @@
           <div class="row"><span class="lab">Mouse speed</span><input type="range" min="0.3" max="2.5" step="0.05" data-set="sens" /></div>
           <label class="toggle"><input type="checkbox" data-set="northUp" /><span></span><div><b>North-up minimap</b></div></label>
           <label class="toggle"><input type="checkbox" data-set="showFps" /><span></span><div><b>Show FPS</b></div></label>
+          <label class="toggle"><input type="checkbox" data-set="npcs" /><span></span><div><b>Students on the paths</b><small>Computer-controlled students walk campus, busiest between classes.</small></div></label>
+          <label class="toggle"><input type="checkbox" data-set="buses" /><span></span><div><b>CyRide buses</b><small>Buses run their published timetable for the current Ames time.</small></div></label>
           <label class="toggle"><input type="checkbox" data-set="beacons" /><span></span><div><b>Show Cyclone Dash beacons</b><small>Gold light columns mark the six landmarks.</small></div></label>
+        </div>
+        <div class="tab" data-tab="online" hidden>
+          <label class="toggle big"><input type="checkbox" data-set="online" /><span></span><div><b>Join the online campus</b><small>See other players and let them see you. Your name shows above your head.</small></div></label>
+          <label class="field"><span>Your name</span><input id="s-name" maxlength="20" placeholder="Cy" autocomplete="off" /></label>
+          <p class="online-status note"></p>
+          <p class="note">Everyone on the same link shares the campus. Add <b>?room=yourgroup</b> to the link to get a private room for your friends.</p>
+          <p class="fine">Names and positions go through a free public relay (EMQX's public broker). It's unmoderated and best-effort, so don't use your full real name.</p>
         </div>
         <div class="tab about" data-tab="about" hidden>
           <p><b>Iowa State Simulator</b> is a fan-made, walkable model of the Iowa State University campus in Ames. Buildings, paths, lawns, trees, lamps and benches come from <b>OpenStreetMap</b>. Heights are estimated where OSM doesn't record them. The Campanile, Beardshear's dome and Jack Trice Stadium are hand-built.</p>
@@ -153,7 +163,7 @@
             <li>Legend says stepping on the <b>Zodiac</b> at the Memorial Union's north entrance means failing your next test. Tossing a coin in the Fountain of the Four Seasons breaks the curse.</li>
           </ul>
           <p>Roof colours, pavement and tree cover come from the public-domain <b>USDA NAIP</b> aerial photo of Ames, taken 2 September 2023 and served by USGS The National Map. That photo is also the Satellite layer on the map. The ground follows real <b>USGS 3DEP</b> elevation: Central Campus sits on the hill, and Lake LaVerne, Richardson Court and Jack Trice Stadium are 9–20 m lower. Wall materials, roof shapes and storey counts come from openly licensed photos of each building.</p>
-          <p class="fine">Not affiliated with or endorsed by Iowa State University. Map data © OpenStreetMap contributors, ODbL. Aerial imagery: USDA Farm Service Agency NAIP (public domain). Terrain: USGS 3DEP elevation (public domain). Building surface textures: Poly Haven and ambientCG (CC0). Weather by Open-Meteo.com (CC BY 4.0).</p>
+          <p class="fine">Not affiliated with or endorsed by Iowa State University. Map data © OpenStreetMap contributors, ODbL. Aerial imagery: USDA Farm Service Agency NAIP (public domain). Terrain: USGS 3DEP elevation (public domain). Building surface textures: Poly Haven and ambientCG (CC0). Bus routes and timetables: CyRide GTFS feed. Online play relayed by EMQX's free public MQTT broker. Weather by Open-Meteo.com (CC BY 4.0).</p>
         </div>
       </div>
       <footer>
@@ -174,6 +184,19 @@
         <div class="zoom"><button data-act="zin">+</button><button data-act="zout">−</button></div>
       </div>
       <footer><span class="grow"></span><button class="btn ghost dark" data-act="close">Close</button><button class="btn cardinal" data-act="teleport" disabled>Teleport to pin</button></footer>
+    </div>
+  </section>
+
+  <!-- Join the online campus -->
+  <section id="join" class="modal" hidden>
+    <div class="card join-card">
+      <header><h2>Join the campus</h2></header>
+      <div class="j-body">
+        <p>Pick a name. Everyone walking around campus right now sees it above your head.</p>
+        <input id="j-name" maxlength="20" placeholder="Your name" autocomplete="off" />
+        <p class="fine">Names and positions go through a free public relay. Don't use your full real name.</p>
+      </div>
+      <footer><button class="btn ghost dark" data-act="solo">Play solo</button><span class="grow"></span><button class="btn cardinal" data-act="join">Join campus</button></footer>
     </div>
   </section>
 

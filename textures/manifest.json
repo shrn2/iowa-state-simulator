@@ -1,0 +1,83 @@
+{
+  "red_brick": {
+    "id": "red_brick",
+    "source": "https://polyhaven.com/a/red_brick",
+    "license": "CC0",
+    "widthM": 1.4,
+    "heightM": 1.4,
+    "meanHex": "#8e6750",
+    "notes": "Poly Haven 'Red Brick' (Rob Tuytel). Orange-red running-bond clay brick, light grey mortar. ~20 courses per tile => course height ~0.070 m (close to US modular 0.067 m). Seamless in both directions; mild light/dark mottling, no graffiti or moss."
+  },
+  "buff_brick": {
+    "id": "Bricks053",
+    "source": "https://ambientcg.com/a/Bricks053",
+    "license": "CC0",
+    "widthM": 1.3,
+    "heightM": 1.3,
+    "meanHex": "#c4b9a2",
+    "notes": "ambientCG (CC0) fallback - Poly Haven has no clean buff brick (its 'yellow' bricks are dark/mottled brown-orange). Clean light buff/cream brick with grey mortar. Size from ambientCG dimensions (130 x 130 cm); ~18 courses per tile => course height ~0.072 m, consistent with real brick. Bond alternates long-stretcher and short-unit courses (English-bond-like) rather than pure running bond. Seamless both directions. Normal is ambientCG NormalGL (OpenGL convention). Roughness mean ~0.53 (as authored)."
+  },
+  "limestone": {
+    "id": "floor_tiles_02",
+    "source": "https://polyhaven.com/a/floor_tiles_02",
+    "license": "CC0",
+    "widthM": 4.0,
+    "heightM": 4.0,
+    "meanHex": "#9e907e",
+    "notes": "Poly Haven 'Floor Tiles 02' (listed as beige marble floor tiles) used as smooth dressed ashlar: large smooth light beige-grey blocks in coursed/broken bond with thin light joints - reads as Indiana-limestone ashlar. 4 courses per tile => courses ~1.0 m tall, blocks ~0.3-1.4 m long; for typical 0.3-0.6 m limestone courses, map it at a smaller real size (e.g. treat the tile as 2 x 2 m). Moderate light staining that repeats every tile. Seamless both directions. ROUGHNESS REMAPPED: source map is floor-polish glossy (mean 0.38); output = clamp(0.55 + 0.75 * src) (mean ~0.84) so it reads as matte stone in three.js (roughnessMap can only be scaled down by material.roughness)."
+  },
+  "concrete": {
+    "id": "concrete_wall_009",
+    "source": "https://polyhaven.com/a/concrete_wall_009",
+    "license": "CC0",
+    "widthM": 1.805,
+    "heightM": 1.805,
+    "meanHex": "#a1998c",
+    "notes": "Poly Haven 'Concrete Wall 009'. Clean light-grey cast-in-place concrete: 3 formwork panels per tile (~0.6 m tall, separated by faint horizontal lines), a formwork joint along the tile's left edge, a 3x4 grid of tie-hole dots, a few hairline marks and two tiny rust drips. Good for 1960s-70s brutalist walls. Seamless both directions; the vertical joint repeats every 1.8 m."
+  },
+  "stucco": {
+    "id": "white_stucco",
+    "source": "https://polyhaven.com/a/white_stucco",
+    "license": "CC0",
+    "widthM": 1.998,
+    "heightM": 1.998,
+    "meanHex": "#d7d3d0",
+    "notes": "Poly Haven 'White Stucco'. Plain painted off-white fine-textured stucco, very uniform - tint with material.color for coloured render. Seamless both directions. Downsized to 512 (no visible loss; detail is mostly in the normal map)."
+  },
+  "metal_panel": {
+    "id": "corrugated_iron_03",
+    "source": "https://polyhaven.com/a/corrugated_iron_03",
+    "license": "CC0",
+    "widthM": 2.0,
+    "heightM": 2.0,
+    "meanHex": "#6c7676",
+    "notes": "Poly Haven 'Corrugated Iron 03'. Narrow-pitch corrugated galvanized steel, blue-grey, fairly clean with faint scratches; 4 rows of fasteners per tile, each with a small rust drip below it. Ribs run VERTICALLY in the image (~60 ribs per tile => ~33 mm pitch). Seamless both directions. Use metalness ~0.6-1.0; can be tinted for painted cladding."
+  },
+  "roof_slate": {
+    "id": "grey_roof_tiles_02",
+    "source": "https://polyhaven.com/a/grey_roof_tiles_02",
+    "license": "CC0",
+    "widthM": 1.5,
+    "heightM": 1.5,
+    "meanHex": "#787978",
+    "notes": "Poly Haven 'Grey Roof Tiles 02' (slate). Regular grey natural-slate roof in staggered rows. ~11 courses per tile => ~0.136 m exposure per course. Image 'up' = up-slope (ridge) direction. Thin yellow lichen along the slate bottom edges, a few white lichen spots and small slate hooks - mild, not heavy dirt. Roughness mean ~0.57 (as authored). Seamless both directions."
+  },
+  "roof_shingle": {
+    "id": "roof_slates_03",
+    "source": "https://polyhaven.com/a/roof_slates_03",
+    "license": "CC0",
+    "widthM": 3.0,
+    "heightM": 2.692,
+    "meanHex": "#6f6d66",
+    "notes": "STAND-IN: neither Poly Haven nor ambientCG has an asphalt-shingle texture. Uses Poly Haven 'Roof Slates 03' (even, dark-grey rectangular slates in staggered rows), which reads like 3-tab asphalt shingles at game distance; roughness is ~1.0 (matte, like asphalt granules). The source has a ridge/flashing band in the top ~10%, so rows 103-1021 of the 1k maps (26 whole courses, even count so the stagger repeats) were cropped and stretched to 1024x1024; hence heightM = 3.0 * 919/1024 = 2.692 m (use separate U/V repeats). ~26 courses per tile => ~0.104 m exposure. Image top = up-slope (ridge) direction. Seamless horizontally; the vertical wrap falls on a course line (checked at native res, no doubled line). Can be tinted brownish for brown shingles."
+  },
+  "roof_flat": {
+    "id": "gravel_floor_02",
+    "source": "https://polyhaven.com/a/gravel_floor_02",
+    "license": "CC0",
+    "widthM": 2.0,
+    "heightM": 2.0,
+    "meanHex": "#aaa69b",
+    "notes": "Poly Haven 'Gravel Floor 02'. Uniform light-grey fine gravel - reads as a ballasted built-up flat roof. Isotropic, seamless both directions, no visible repeat features. Downsized to 512. Roughness mean ~0.47 (as authored). Tint darker for bitumen/EPDM look if desired."
+  }
+}

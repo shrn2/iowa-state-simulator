@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>Iowa State Simulator</title>
+  <meta name="description" content="Walk, bike and glide around a 3D Iowa State University campus in Ames, built from OpenStreetMap, with live Ames time, weather and seasons." />
+  <meta name="theme-color" content="#5c0715" />
+  <meta property="og:title" content="Iowa State Simulator" />
+  <meta property="og:description" content="A walkable 3D Iowa State campus with live Ames time, weather and seasons." />
+  <meta property="og:type" content="website" />
+  <meta name="color-scheme" content="dark" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c8102e'/%3E%3Cpath d='M16 18h32M20 27h24M24 36h16M28 45h8' stroke='%23f1be48' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,500&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <script type="module" crossorigin src="./assets/index-By9YxcQn.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-QP6wrbFT.css">
+</head>
+<body>
+  <canvas id="gl"></canvas>
+  <div id="vignette"></div>
+
+  <!-- Loading -->
+  <section id="loader">
+    <div class="ld-inner">
+      <svg class="swirl" viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M18 22h64M26 36h48M34 50h32M40 64h20M46 78h8" />
+      </svg>
+      <div class="ld-kicker">Ames, Iowa</div>
+      <h1 class="ld-title"><span>Iowa State</span><em>Simulator</em></h1>
+      <div class="ld-bar"><i></i></div>
+      <div class="ld-status">Fetching the campus…</div>
+    </div>
+  </section>
+
+  <!-- Title -->
+  <section id="title" hidden>
+    <div class="t-block">
+      <div class="t-kicker"><span class="dot"></span>Live from Ames, Iowa</div>
+      <h1 class="t-title"><span>Iowa State</span><em>Simulator</em></h1>
+      <p class="t-lede">Walk, bike and glide across a to-scale Iowa State campus. The time, weather and season follow Ames as they happen.</p>
+      <div class="t-btns">
+        <button class="btn gold big" data-act="play">Play</button>
+        <button class="btn ghost" data-act="customize">Customize</button>
+        <button class="btn ghost" data-act="settings">Settings</button>
+      </div>
+    </div>
+    <div class="t-foot">
+      <div class="t-shot"><b></b><span></span></div>
+      <div class="t-live"></div>
+    </div>
+    <div class="t-legal">Fan-made · not affiliated with Iowa State University · map © OpenStreetMap contributors</div>
+  </section>
+
+  <!-- Customize -->
+  <section id="custom" hidden>
+    <div class="card custom-card">
+      <header><h2>Your student</h2><button class="x" data-act="done" aria-label="Close">✕</button></header>
+      <div class="c-body">
+        <label class="field"><span>Name</span><input id="c-name" maxlength="20" placeholder="Cy" autocomplete="off" /></label>
+        <div class="row"><span class="lab">Build</span><div class="seg" data-k="build"><button data-v="broad">Broad</button><button data-v="slim">Slim</button></div></div>
+        <div class="row"><span class="lab">Top</span><div class="seg" data-k="top"><button data-v="hoodie">Hoodie</button><button data-v="tee">Tee</button><button data-v="puffer">Puffer</button></div></div>
+        <div class="row"><span class="lab">Hair</span><div class="seg wrap" data-k="hair"><button data-v="short">Short</button><button data-v="long">Long</button><button data-v="ponytail">Ponytail</button><button data-v="bun">Bun</button><button data-v="curly">Curly</button><button data-v="buzz">Buzz</button></div></div>
+        <div class="row"><span class="lab">Hat</span><div class="seg" data-k="hat"><button data-v="none">None</button><button data-v="beanie">Beanie</button><button data-v="cap">Cap</button></div></div>
+        <div class="row col"><span class="lab">Skin</span><div class="sw" data-k="skin"></div></div>
+        <div class="row col"><span class="lab">Hair colour</span><div class="sw" data-k="hairCol"></div></div>
+        <div class="row col"><span class="lab">Top colour</span><div class="sw" data-k="topCol"></div></div>
+        <div class="row col"><span class="lab">Pants</span><div class="sw" data-k="pantsCol"></div></div>
+      </div>
+      <footer><button class="btn ghost dark" data-act="random">Shuffle</button><button class="btn cardinal" data-act="done">Done</button></footer>
+    </div>
+  </section>
+
+  <!-- HUD -->
+  <section id="hud" hidden>
+    <div class="hud-tl">
+      <div class="mini" title="Open map (M)"><canvas></canvas></div>
+      <div class="where"><b class="place"></b><i class="region"></i></div>
+      <div class="dash-panel" hidden>
+        <div class="dp-head"><span>Cyclone Dash</span><b class="dp-time">0:00.0</b></div>
+        <ol class="dp-list"></ol>
+        <button class="dp-quit">Give up <kbd class="no-touch">hold H</kbd></button>
+      </div>
+    </div>
+    <div class="hud-tc">
+      <div class="clock"><b class="time">--:--</b><span class="wx"></span></div>
+      <div class="fun-badge" hidden>Fun mode</div>
+    </div>
+    <div class="hud-tr">
+      <button class="icon-btn" data-act="map" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14" /></svg></button>
+      <button class="icon-btn" data-act="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M14 4v6M8 14v6" /></svg></button>
+    </div>
+    <div class="banner"><b></b><span></span></div>
+    <div class="flash"></div>
+    <div class="prompts"></div>
+    <div class="toasts"></div>
+    <div class="help">
+      <span><kbd>WASD</kbd> move</span><span><kbd>Shift</kbd> sprint</span><span><kbd>Space</kbd> jump</span><span><kbd>E</kbd> bike</span><span><kbd>M</kbd> map</span><span><kbd>Esc</kbd> menu</span>
+    </div>
+    <div class="dash-arrows"></div>
+    <div class="reticle"></div>
+    <div class="osm">© OpenStreetMap contributors</div>
+    <div class="fps" hidden></div>
+    <!-- Touch -->
+    <div class="touch" hidden>
+      <div class="stick"><i></i></div>
+      <button class="tb tb-jump" data-t="jump">Jump</button>
+      <button class="tb tb-bike" data-t="bike">Bike</button>
+      <button class="tb tb-sprint" data-t="sprint">Run</button>
+      <button class="tb tb-glide" data-t="glide" hidden>Glide</button>
+      <button class="tb tb-twister" data-t="twister" hidden>Twist</button>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section id="settings" class="modal" hidden>
+    <div class="card set-card">
+      <header>
+        <h2>Settings</h2>
+        <nav class="tabs"><button data-tab="controls" class="on">Controls</button><button data-tab="fun">Fun mode</button><button data-tab="display">Display</button><button data-tab="about">About</button></nav>
+      </header>
+      <div class="set-body">
+        <div class="tab" data-tab="controls"><div class="binds"></div><p class="note">Click a key to rebind it, then press the new key. Mouse looks around (click the view to lock the pointer). Scroll to zoom.</p></div>
+        <div class="tab" data-tab="fun" hidden>
+          <label class="toggle big"><input type="checkbox" data-fun="enabled" /><span></span><div><b>Fun mode</b><small>Super-powers for getting around campus. Cyclone Dash keeps separate Fun-mode times.</small></div></label>
+          <div class="fun-list">
+            <label class="toggle"><input type="checkbox" data-fun="doubleJump" /><span></span><div><b>Double jump</b><small>Jump again in mid-air.</small></div></label>
+            <label class="toggle"><input type="checkbox" data-fun="charge" /><span></span><div><b>Charge jump</b><small>Hold <kbd>C</kbd>, release to launch onto rooftops.</small></div></label>
+            <label class="toggle"><input type="checkbox" data-fun="glide" /><span></span><div><b>Glide</b><small><kbd>X</kbd> in the air to soar over Central Campus.</small></div></label>
+            <label class="toggle"><input type="checkbox" data-fun="twister" /><span></span><div><b>Twister lift</b><small><kbd>R</kbd> summons a small cyclone that throws you skyward.</small></div></label>
+            <label class="toggle"><input type="checkbox" data-fun="superSprint" /><span></span><div><b>Super sprint</b><small>Run at 12.5 m/s instead of 8.6.</small></div></label>
+          </div>
+        </div>
+        <div class="tab" data-tab="display" hidden>
+          <div class="row"><span class="lab">Quality</span><div class="seg" data-set="quality"><button data-v="auto">Auto</button><button data-v="low">Low</button><button data-v="medium">Medium</button><button data-v="high">High</button></div></div>
+          <div class="row"><span class="lab">Time of day</span><div class="seg" data-set="timeMode"><button data-v="live">Live Ames</button><button data-v="custom">Pick</button></div></div>
+          <div class="row slider-row" data-show="timeMode=custom"><input type="range" min="0" max="23.99" step="0.05" data-set="hour" /><b class="hour-out"></b></div>
+          <div class="row"><span class="lab">Weather</span><div class="seg wrap" data-set="weather"><button data-v="live">Live</button><button data-v="clear">Clear</button><button data-v="cloudy">Cloudy</button><button data-v="rain">Rain</button><button data-v="snow">Snow</button><button data-v="fog">Fog</button><button data-v="storm">Storm</button></div></div>
+          <div class="row"><span class="lab">Season</span><div class="seg wrap" data-set="season"><button data-v="live">Live</button><button data-v="spring">Spring</button><button data-v="summer">Summer</button><button data-v="fall">Fall</button><button data-v="winter">Winter</button></div></div>
+          <div class="row"><span class="lab">Mouse speed</span><input type="range" min="0.3" max="2.5" step="0.05" data-set="sens" /></div>
+          <label class="toggle"><input type="checkbox" data-set="northUp" /><span></span><div><b>North-up minimap</b></div></label>
+          <label class="toggle"><input type="checkbox" data-set="showFps" /><span></span><div><b>Show FPS</b></div></label>
+          <label class="toggle"><input type="checkbox" data-set="beacons" /><span></span><div><b>Show Cyclone Dash beacons</b><small>Gold light columns mark the six landmarks.</small></div></label>
+        </div>
+        <div class="tab about" data-tab="about" hidden>
+          <p><b>Iowa State Simulator</b> is a fan-made, walkable model of the Iowa State University campus in Ames. Buildings, paths, lawns, trees, lamps and benches come from <b>OpenStreetMap</b>. Heights are estimated where OSM doesn't record them. The Campanile, Beardshear's dome and Jack Trice Stadium are hand-built.</p>
+          <p>Time of day and the sun follow the real Ames clock. Weather is live from <b>Open-Meteo</b>, and grass and trees follow the Iowa seasons. Snow piles up when Ames actually has snow on the ground.</p>
+          <h3>Things to find</h3>
+          <ul>
+            <li><b>Cyclone Dash</b>: step into a gold ring at one of six landmarks, press <kbd>H</kbd>, and race to the rest.</li>
+            <li>The <b>Campanile</b> clock keeps Ames time. Folklore says you become a true Iowa Stater if you're kissed beneath it at the stroke of midnight.</li>
+            <li>Legend says stepping on the <b>Zodiac</b> at the Memorial Union's north entrance means failing your next test. Tossing a coin in the Fountain of the Four Seasons breaks the curse.</li>
+          </ul>
+          <p>Roof colours, pavement and tree cover come from the public-domain <b>USDA NAIP</b> aerial photo of Ames, taken 2 September 2023 and served by USGS The National Map. That photo is also the Satellite layer on the map. The ground follows real <b>USGS 3DEP</b> elevation: Central Campus sits on the hill, and Lake LaVerne, Richardson Court and Jack Trice Stadium are 9–20 m lower. Wall materials, roof shapes and storey counts come from openly licensed photos of each building.</p>
+          <p class="fine">Not affiliated with or endorsed by Iowa State University. Map data © OpenStreetMap contributors, ODbL. Aerial imagery: USDA Farm Service Agency NAIP (public domain). Terrain: USGS 3DEP elevation (public domain). Building surface textures: Poly Haven and ambientCG (CC0). Weather by Open-Meteo.com (CC BY 4.0).</p>
+        </div>
+      </div>
+      <footer>
+        <button class="btn ghost dark" data-act="custom">Character</button>
+        <button class="btn ghost dark" data-act="menu">Main menu</button>
+        <button class="btn ghost dark" data-act="resetKeys">Reset keys</button>
+        <span class="grow"></span>
+        <button class="btn cardinal" data-act="resume">Resume</button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- Map -->
+  <section id="bigmap" class="modal" hidden>
+    <div class="card map-card">
+      <header><h2>Campus map</h2><nav class="tabs small map-layer"><button data-layer="map" class="on">Map</button><button data-layer="photo">Satellite</button></nav><span class="hint">Drag to pan · scroll to zoom · tap to drop a pin</span><button class="x" data-act="close" aria-label="Close">✕</button></header>
+      <div class="map-wrap"><canvas></canvas>
+        <div class="zoom"><button data-act="zin">+</button><button data-act="zout">−</button></div>
+      </div>
+      <footer><span class="grow"></span><button class="btn ghost dark" data-act="close">Close</button><button class="btn cardinal" data-act="teleport" disabled>Teleport to pin</button></footer>
+    </div>
+  </section>
+
+  <!-- Dash results -->
+  <section id="dashdone" class="modal" hidden>
+    <div class="card dash-card">
+      <header><h2>Cyclone Dash</h2><button class="x" data-act="close" aria-label="Close">✕</button></header>
+      <div class="dd-body">
+        <div class="dd-time"></div>
+        <div class="dd-rank"></div>
+        <div class="dd-name"><input maxlength="20" placeholder="Name for your time" /><button class="btn cardinal" data-act="save">Save time</button></div>
+        <nav class="tabs small"><button data-mode="regular" class="on">Regular</button><button data-mode="fun">Fun mode</button></nav>
+        <ol class="dd-list"></ol>
+        <p class="fine">Best times are saved on this device.</p>
+      </div>
+      <footer><span class="grow"></span><button class="btn ghost dark" data-act="close">Close</button><button class="btn gold" data-act="again">Run it again</button></footer>
+    </div>
+  </section>
+
+  <div id="error" hidden><div class="card"><h2>Couldn't start</h2><p></p><button class="btn cardinal" onclick="location.reload()">Reload</button></div></div>
+
+</body>
+</html>
